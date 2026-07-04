@@ -1,0 +1,843 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, viewport-fit=cover"
+    />
+    <title>SimpleCash — Bayar Tagihan &amp; Isi Pulsa</title>
+    <meta
+      name="description"
+      content="SimpleCash: simulasi aplikasi pembayaran tagihan, SPP, dan isi pulsa."
+    />
+
+    <!-- Font Awesome -->
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
+      crossorigin="anonymous"
+      referrerpolicy="no-referrer"
+    />
+    <!-- Google Fonts -->
+    <link
+      rel="preconnect"
+      href="https://fonts.googleapis.com"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap"
+      rel="stylesheet"
+    />
+    <!-- QR Code generator -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+    <link
+      rel="stylesheet"
+      href="css/style.css"
+    />
+  </head>
+  <body>
+    <div
+      id="toast-container"
+      class="toast-container"
+      aria-live="polite"
+      aria-atomic="true"
+    ></div>
+
+    <div class="app-shell">
+      <!-- ============== SIDEBAR (desktop) ============== -->
+      <aside
+        class="sidebar"
+        aria-label="Navigasi utama"
+      >
+        <div class="sidebar__brand">
+          <span class="brand-mark"><i class="fa-solid fa-wallet"></i></span>
+          <span class="brand-name">SimpleCash<span class="brand-dot">.</span></span>
+        </div>
+        <nav class="sidebar__nav">
+          <button
+            class="navlink is-active"
+            data-route="beranda"
+          >
+            <i class="fa-solid fa-house"></i><span>Beranda</span>
+          </button>
+          <button
+            class="navlink"
+            data-route="tagihan"
+          >
+            <i class="fa-solid fa-file-invoice"></i><span>Bayar Tagihan</span>
+          </button>
+          <button
+            class="navlink"
+            data-route="spp"
+          >
+            <i class="fa-solid fa-graduation-cap"></i><span>Biaya Kuliah</span>
+          </button>
+          <button
+            class="navlink"
+            data-route="pulsa"
+          >
+            <i class="fa-solid fa-signal"></i><span>Isi Pulsa</span>
+          </button>
+          <button
+            class="navlink"
+            data-route="riwayat"
+          >
+            <i class="fa-solid fa-clock-rotate-left"></i><span>Riwayat</span>
+          </button>
+          <div class="sidebar__divider"></div>
+          <button
+            class="navlink"
+            data-route="profil"
+          >
+            <i class="fa-solid fa-user"></i><span>Profil</span>
+          </button>
+          <button
+            class="navlink"
+            data-route="bantuan"
+          >
+            <i class="fa-solid fa-circle-question"></i><span>Bantuan</span>
+          </button>
+        </nav>
+        <button
+          class="theme-toggle"
+          id="theme-toggle-desktop"
+          aria-pressed="false"
+        >
+          <i class="fa-solid fa-moon"></i><span>Mode Gelap</span>
+        </button>
+      </aside>
+
+      <!-- ============== MAIN ============== -->
+      <div class="main-col">
+        <!-- Top App Bar -->
+        <header class="topbar">
+          <button
+            class="topbar__back"
+            id="btn-back"
+            aria-label="Kembali"
+            hidden
+          >
+            <i class="fa-solid fa-arrow-left"></i>
+          </button>
+          <div class="topbar__title">
+            <span
+              class="topbar__hello"
+              id="topbar-hello"
+              >Halo, Yayat 👋</span
+            >
+            <span
+              class="topbar__page"
+              id="topbar-page"
+              >Beranda</span
+            >
+          </div>
+          <button
+            class="topbar__icon-btn"
+            id="theme-toggle-mobile"
+            aria-label="Ganti tema"
+          >
+            <i class="fa-solid fa-moon"></i>
+          </button>
+        </header>
+
+        <main
+          class="content"
+          id="content"
+          tabindex="-1"
+        >
+          <!-- ============== BERANDA ============== -->
+          <section
+            class="view is-active"
+            id="view-beranda"
+            data-view="beranda"
+          >
+            <div class="balance-card">
+              <div class="balance-card__top">
+                <span><i class="fa-solid fa-shield-halved"></i> Saldo SimpleCash</span>
+                <button
+                  id="btn-toggle-balance"
+                  aria-label="Sembunyikan saldo"
+                >
+                  <i class="fa-solid fa-eye"></i>
+                </button>
+              </div>
+              <div
+                class="balance-card__amount"
+                id="balance-amount"
+              >
+                Rp0
+              </div>
+              <div class="balance-card__foot">Dompet digital</div>
+            </div>
+
+            <div class="quick-grid">
+              <button
+                class="quick-item"
+                data-route="tagihan"
+                data-cat="pln"
+              >
+                <span
+                  class="quick-item__icon"
+                  style="--c: #0f5c56"
+                  ><i class="fa-solid fa-bolt"></i
+                ></span>
+                <span>Listrik</span>
+              </button>
+              <button
+                class="quick-item"
+                data-route="tagihan"
+                data-cat="pdam"
+              >
+                <span
+                  class="quick-item__icon"
+                  style="--c: #1e88a8"
+                  ><i class="fa-solid fa-droplet"></i
+                ></span>
+                <span>PDAM</span>
+              </button>
+              <button
+                class="quick-item"
+                data-route="tagihan"
+                data-cat="internet"
+              >
+                <span
+                  class="quick-item__icon"
+                  style="--c: #7c4fe0"
+                  ><i class="fa-solid fa-wifi"></i
+                ></span>
+                <span>Internet</span>
+              </button>
+              <button
+                class="quick-item"
+                data-route="spp"
+              >
+                <span
+                  class="quick-item__icon"
+                  style="--c: #e0a02d"
+                  ><i class="fa-solid fa-graduation-cap"></i
+                ></span>
+                <span>SPP</span>
+              </button>
+              <button
+                class="quick-item"
+                data-route="pulsa"
+              >
+                <span
+                  class="quick-item__icon"
+                  style="--c: #d6455a"
+                  ><i class="fa-solid fa-signal"></i
+                ></span>
+                <span>Pulsa</span>
+              </button>
+              <button
+                class="quick-item"
+                data-route="tagihan"
+                data-cat="seminar"
+              >
+                <span
+                  class="quick-item__icon"
+                  style="--c: #3e8e5a"
+                  ><i class="fa-solid fa-users"></i
+                ></span>
+                <span>Seminar</span>
+              </button>
+            </div>
+
+            <div class="promo-banner">
+              <div class="promo-banner__text">
+                <span class="promo-banner__eyebrow">Promo Simulasi</span>
+                <h3>Cashback 5% bayar SPP</h3>
+                <p>Berlaku untuk transaksi simulasi hari ini.</p>
+              </div>
+              <i class="fa-solid fa-gift promo-banner__icon"></i>
+            </div>
+
+            <div class="section-head">
+              <h3>Transaksi Terakhir</h3>
+              <button
+                class="link-btn"
+                data-route="riwayat"
+              >
+                Lihat semua
+              </button>
+            </div>
+            <div
+              id="beranda-recent"
+              class="trx-list"
+            ></div>
+          </section>
+
+          <!-- ============== TAGIHAN (kategori) ============== -->
+          <section
+            class="view"
+            id="view-tagihan"
+            data-view="tagihan"
+          >
+            <div id="tagihan-category-panel">
+              <p class="view-lead">Pilih kategori tagihan yang ingin dibayar.</p>
+              <div class="category-grid">
+                <button
+                  class="category-card"
+                  data-cat="pln"
+                >
+                  <i class="fa-solid fa-bolt"></i><span>Listrik (PLN)</span>
+                </button>
+                <button
+                  class="category-card"
+                  data-cat="pdam"
+                >
+                  <i class="fa-solid fa-droplet"></i><span>PDAM</span>
+                </button>
+                <button
+                  class="category-card"
+                  data-cat="internet"
+                >
+                  <i class="fa-solid fa-wifi"></i><span>Internet</span>
+                </button>
+                <button
+                  class="category-card"
+                  data-cat="seminar"
+                >
+                  <i class="fa-solid fa-users"></i><span>Seminar / Event</span>
+                </button>
+              </div>
+            </div>
+
+            <div
+              id="tagihan-form-panel"
+              hidden
+            >
+              <button
+                class="back-inline"
+                id="tagihan-back"
+              >
+                <i class="fa-solid fa-arrow-left"></i> Ganti kategori
+              </button>
+              <div class="form-card">
+                <div class="form-card__head">
+                  <span
+                    class="form-card__icon"
+                    id="tagihan-form-icon"
+                    ><i class="fa-solid fa-bolt"></i
+                  ></span>
+                  <h3 id="tagihan-form-title">Listrik (PLN)</h3>
+                </div>
+                <form
+                  id="tagihan-form"
+                  novalidate
+                >
+                  <label class="field">
+                    <span class="field__label">Nomor Pelanggan / ID Pelanggan</span>
+                    <input
+                      type="text"
+                      id="tagihan-input"
+                      inputmode="text"
+                      autocomplete="off"
+                      placeholder="Contoh: 221011450662"
+                      aria-describedby="tagihan-hint tagihan-error"
+                    />
+                    <span
+                      class="field__hint"
+                      id="tagihan-hint"
+                      >12 digit ID Pelanggan / No. Meter</span
+                    >
+                    <span
+                      class="field__error"
+                      id="tagihan-error"
+                      role="alert"
+                    ></span>
+                  </label>
+                  <button
+                    type="submit"
+                    class="btn btn--primary btn--block"
+                    id="tagihan-submit"
+                  >
+                    <span class="btn__label">Cek Tagihan</span>
+                  </button>
+                </form>
+              </div>
+              <div id="tagihan-result"></div>
+            </div>
+          </section>
+
+          <!-- ============== SPP ============== -->
+          <section
+            class="view"
+            id="view-spp"
+            data-view="spp"
+          >
+            <div id="spp-input-panel">
+              <p class="view-lead">Masukkan NIM untuk melihat tagihan semester berjalan.</p>
+              <div class="form-card">
+                <form
+                  id="spp-form"
+                  novalidate
+                >
+                  <label class="field">
+                    <span class="field__label">Nomor Induk Mahasiswa (NIM)</span>
+                    <input
+                      type="text"
+                      id="spp-nim-input"
+                      inputmode="numeric"
+                      autocomplete="off"
+                      placeholder="Contoh: 221011450662"
+                      aria-describedby="spp-hint spp-error"
+                    />
+                    <span
+                      class="field__hint"
+                      id="spp-hint"
+                      >8-12 digit angka</span
+                    >
+                    <span
+                      class="field__error"
+                      id="spp-error"
+                      role="alert"
+                    ></span>
+                  </label>
+                  <button
+                    type="submit"
+                    class="btn btn--primary btn--block"
+                    id="spp-submit"
+                  >
+                    <span class="btn__label">Lihat Tagihan Semester</span>
+                  </button>
+                </form>
+              </div>
+
+              <details class="kode-tagihan-box">
+                <summary>Cek detail via Kode/No. Tagihan</summary>
+                <form
+                  id="kode-form"
+                  novalidate
+                >
+                  <label class="field">
+                    <span class="field__label">Kode Tagihan</span>
+                    <input
+                      type="text"
+                      id="kode-input"
+                      inputmode="numeric"
+                      autocomplete="off"
+                      placeholder="Contoh: 986248962486438"
+                    />
+                    <span
+                      class="field__error"
+                      id="kode-error"
+                      role="alert"
+                    ></span>
+                  </label>
+                  <button
+                    type="submit"
+                    class="btn btn--ghost btn--block"
+                  >
+                    Cek Detail
+                  </button>
+                </form>
+                <div id="kode-result"></div>
+              </details>
+            </div>
+
+            <div
+              id="spp-list-panel"
+              hidden
+            >
+              <button
+                class="back-inline"
+                id="spp-back"
+              >
+                <i class="fa-solid fa-arrow-left"></i> Ganti NIM
+              </button>
+              <div class="mhs-card">
+                <div class="mhs-card__avatar"><i class="fa-solid fa-user-graduate"></i></div>
+                <div>
+                  <h3 id="spp-mhs-name">—</h3>
+                  <p id="spp-mhs-prodi">—</p>
+                  <span
+                    class="badge"
+                    id="spp-mhs-semester"
+                    >—</span
+                  >
+                </div>
+              </div>
+
+              <div class="section-head">
+                <h3>Daftar Cicilan</h3>
+                <button
+                  class="link-btn"
+                  id="spp-select-all"
+                >
+                  Pilih semua
+                </button>
+              </div>
+              <div
+                id="spp-items"
+                class="spp-items"
+              ></div>
+
+              <div
+                class="sticky-summary"
+                id="spp-summary"
+                hidden
+              >
+                <div>
+                  <span class="sticky-summary__label">Total dipilih</span>
+                  <strong id="spp-total">Rp0</strong>
+                </div>
+                <button
+                  class="btn btn--primary"
+                  id="spp-pay-btn"
+                >
+                  Bayar Sekarang
+                </button>
+              </div>
+            </div>
+          </section>
+
+          <!-- ============== PULSA ============== -->
+          <section
+            class="view"
+            id="view-pulsa"
+            data-view="pulsa"
+          >
+            <p class="view-lead">Pilih provider, lalu isi nomor dan nominal.</p>
+            <div
+              class="provider-grid"
+              id="provider-grid"
+            ></div>
+
+            <div
+              class="form-card"
+              id="pulsa-form-card"
+              hidden
+            >
+              <div class="form-card__head">
+                <span
+                  class="form-card__icon"
+                  id="pulsa-provider-icon"
+                  ><i class="fa-solid fa-signal"></i
+                ></span>
+                <h3 id="pulsa-provider-name">Provider</h3>
+              </div>
+              <form
+                id="pulsa-form"
+                novalidate
+              >
+                <label class="field">
+                  <span class="field__label">Nomor HP</span>
+                  <input
+                    type="tel"
+                    id="pulsa-phone-input"
+                    inputmode="numeric"
+                    autocomplete="off"
+                    placeholder="08xxxxxxxxxx"
+                    aria-describedby="pulsa-hint pulsa-phone-error"
+                  />
+                  <span
+                    class="field__hint"
+                    id="pulsa-hint"
+                    >10-13 digit, diawali 08</span
+                  >
+                  <span
+                    class="field__error"
+                    id="pulsa-phone-error"
+                    role="alert"
+                  ></span>
+                </label>
+
+                <div
+                  class="tabs"
+                  role="tablist"
+                >
+                  <button
+                    type="button"
+                    class="tab is-active"
+                    data-tab="pulsa"
+                    role="tab"
+                    aria-selected="true"
+                  >
+                    Pulsa
+                  </button>
+                  <button
+                    type="button"
+                    class="tab"
+                    data-tab="paket"
+                    role="tab"
+                    aria-selected="false"
+                  >
+                    Paket Data
+                  </button>
+                </div>
+
+                <div
+                  id="pulsa-nominal-panel"
+                  class="nominal-grid"
+                  role="tabpanel"
+                ></div>
+                <div
+                  id="paket-panel"
+                  class="paket-list"
+                  role="tabpanel"
+                  hidden
+                ></div>
+
+                <label
+                  class="field"
+                  id="custom-nominal-field"
+                  hidden
+                >
+                  <span class="field__label">Nominal Custom</span>
+                  <input
+                    type="number"
+                    id="custom-nominal-input"
+                    min="5000"
+                    step="1000"
+                    placeholder="Minimal Rp5.000"
+                  />
+                </label>
+
+                <button
+                  type="submit"
+                  class="btn btn--primary btn--block"
+                  id="pulsa-submit"
+                  disabled
+                >
+                  <span class="btn__label">Lanjutkan</span>
+                </button>
+              </form>
+            </div>
+          </section>
+
+          <!-- ============== RIWAYAT ============== -->
+          <section
+            class="view"
+            id="view-riwayat"
+            data-view="riwayat"
+          >
+            <div class="riwayat-toolbar">
+              <div
+                class="filter-pills"
+                id="filter-pills"
+              >
+                <button
+                  class="pill is-active"
+                  data-filter="all"
+                >
+                  Semua
+                </button>
+                <button
+                  class="pill"
+                  data-filter="pln"
+                >
+                  Listrik
+                </button>
+                <button
+                  class="pill"
+                  data-filter="pdam"
+                >
+                  PDAM
+                </button>
+                <button
+                  class="pill"
+                  data-filter="internet"
+                >
+                  Internet
+                </button>
+                <button
+                  class="pill"
+                  data-filter="spp"
+                >
+                  SPP
+                </button>
+                <button
+                  class="pill"
+                  data-filter="pulsa"
+                >
+                  Pulsa
+                </button>
+                <button
+                  class="pill"
+                  data-filter="seminar"
+                >
+                  Seminar
+                </button>
+              </div>
+              <button
+                class="btn btn--danger-ghost"
+                id="btn-clear-history"
+              >
+                <i class="fa-solid fa-trash"></i> Hapus Riwayat
+              </button>
+            </div>
+            <div
+              id="riwayat-list"
+              class="trx-list trx-list--full"
+            ></div>
+            <div
+              class="empty-state"
+              id="riwayat-empty"
+              hidden
+            >
+              <i class="fa-solid fa-inbox"></i>
+              <p>Belum ada transaksi. Semua transaksi yang berhasil akan muncul di sini.</p>
+            </div>
+          </section>
+
+          <!-- ============== PROFIL ============== -->
+          <section
+            class="view"
+            id="view-profil"
+            data-view="profil"
+          >
+            <div class="profile-card">
+              <div class="profile-card__avatar"><i class="fa-solid fa-user"></i></div>
+              <h3>Mahasiswa SimpleCash</h3>
+              <p>mahasiswa@kampus.ac.id</p>
+            </div>
+            <div class="profile-menu">
+              <button class="profile-menu__item"><i class="fa-solid fa-id-card"></i><span>Data Diri</span><i class="fa-solid fa-chevron-right"></i></button>
+              <button class="profile-menu__item"><i class="fa-solid fa-shield"></i><span>Keamanan</span><i class="fa-solid fa-chevron-right"></i></button>
+              <button
+                class="profile-menu__item"
+                data-route="riwayat"
+              >
+                <i class="fa-solid fa-receipt"></i><span>Riwayat Transaksi</span><i class="fa-solid fa-chevron-right"></i>
+              </button>
+              <button
+                class="profile-menu__item"
+                data-route="bantuan"
+              >
+                <i class="fa-solid fa-circle-question"></i><span>Bantuan</span><i class="fa-solid fa-chevron-right"></i>
+              </button>
+            </div>
+          </section>
+
+          <!-- ============== BANTUAN / FAQ ============== -->
+          <section
+            class="view"
+            id="view-bantuan"
+            data-view="bantuan"
+          >
+            <h3 class="faq-title">Pertanyaan Umum</h3>
+            <div
+              class="faq-list"
+              id="faq-list"
+            ></div>
+          </section>
+        </main>
+
+        <!-- Bottom Nav (mobile) -->
+        <nav
+          class="bottom-nav"
+          aria-label="Navigasi bawah"
+        >
+          <button
+            class="bottom-nav__item is-active"
+            data-route="beranda"
+          >
+            <i class="fa-solid fa-house"></i><span>Beranda</span>
+          </button>
+          <button
+            class="bottom-nav__item"
+            data-route="tagihan"
+          >
+            <i class="fa-solid fa-file-invoice"></i><span>Tagihan</span>
+          </button>
+          <button
+            class="bottom-nav__item bottom-nav__item--fab"
+            data-route="pulsa"
+          >
+            <span class="fab"><i class="fa-solid fa-signal"></i></span><span>Pulsa</span>
+          </button>
+          <button
+            class="bottom-nav__item"
+            data-route="spp"
+          >
+            <i class="fa-solid fa-graduation-cap"></i><span>SPP</span>
+          </button>
+          <button
+            class="bottom-nav__item"
+            data-route="riwayat"
+          >
+            <i class="fa-solid fa-clock-rotate-left"></i><span>Riwayat</span>
+          </button>
+        </nav>
+      </div>
+    </div>
+
+    <!-- ============== MODAL: Payment Sheet ============== -->
+    <div
+      class="modal-overlay"
+      id="payment-modal"
+      hidden
+    >
+      <div
+        class="modal-sheet"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="payment-modal-title"
+      >
+        <div class="modal-sheet__handle"></div>
+        <div class="modal-sheet__head">
+          <h3 id="payment-modal-title">Pilih Metode Pembayaran</h3>
+          <button
+            class="modal-close"
+            id="payment-modal-close"
+            aria-label="Tutup"
+          >
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+        <div
+          class="modal-sheet__body"
+          id="payment-modal-body"
+        ></div>
+      </div>
+    </div>
+
+    <!-- ============== MODAL: Loading ============== -->
+    <div
+      class="modal-overlay modal-overlay--center"
+      id="loading-modal"
+      hidden
+    >
+      <div class="loading-box">
+        <div class="spinner"></div>
+        <p id="loading-text">Memproses pembayaran...</p>
+      </div>
+    </div>
+
+    <!-- ============== MODAL: Receipt ============== -->
+    <div
+      class="modal-overlay"
+      id="receipt-modal"
+      hidden
+    >
+      <div
+        class="modal-sheet modal-sheet--receipt"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="receipt-title"
+      >
+        <div class="modal-sheet__handle"></div>
+        <div class="modal-sheet__head">
+          <h3 id="receipt-title">Bukti Pembayaran</h3>
+          <button
+            class="modal-close"
+            id="receipt-modal-close"
+            aria-label="Tutup"
+          >
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+        <div
+          class="modal-sheet__body"
+          id="receipt-body"
+        ></div>
+      </div>
+    </div>
+
+    <script src="js/data.js"></script>
+    <script src="js/utils.js"></script>
+    <script src="js/app.js"></script>
+  </body>
+</html>
